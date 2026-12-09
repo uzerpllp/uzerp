@@ -17,7 +17,7 @@ jobs:
         with:
           php-version: '7.3'
       - name: Install node packages
-        run: npm install
+        run: npm install --no-audit
       - name: Set release version as tag
         run: echo "RELEASE_VERSION=${GITHUB_REF#refs/*/}" >> $GITHUB_ENV
       - name: Make build script executable
