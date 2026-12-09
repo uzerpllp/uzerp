@@ -6,7 +6,7 @@
         "symfony/http-foundation": "^8.1",
         "symfony/yaml": "^8.1",
         "ircmaxell/random-lib": "^1.2",
-        "phpmailer/phpmailer": "~6.1",
+        "phpmailer/phpmailer": "^7.5.0",
         "league/oauth2-client": "^2.4",
         "adodb/adodb-php": "^5.20",
         "monolog/monolog": "^2.0",
