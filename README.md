@@ -6,17 +6,43 @@ uzERP is an Open Source modular business system designed for UK Small and Medium
 - Manufacturing management including requirements planning and shop floor data collection
 - Stock Management with multi location Warehousing
 - Financial Ledgers – Sales, Purchase and General Ledger plus Cash Book
-- Innovative drag and drop report writer
-- Calendar including integration with Google Calendar
+- Drag and drop report writer
+- Making Tax Digital for VAT integration
 
 The Open Source nature of uzERP means that a business can implement modules that are applicable to their environment. Since the software itself is essentially free, organisations can implement uzERP in a phased way without the ‘big bang’ approach needed to get a quick payback from traditional upfront license fees.
 
-Find out more at [uzerp.com](http://www.uzerp.com)
+# Running
 
+## uzERP is a PHP application and requires PHP 8.3+ with the following extensions:
+
+- pdo_pgsql
+- pgsql
+- memcached
+- bcmath
+- gettext
+- gd
+
+## Run it on Ubuntu 26.04+ with some additional packages installed:
+
+- memcached
+- postgresql
+- your choice of apache2 with mod_php or php-fpm with any compatible web server
+
+For printing:
+
+- cups
+- fop
+- libavalon-framework-java
+- libfontbox-java
+- qpdf
+
+Printers added to the local cups server will be found by uzERP, automatically.
+
+See: conf/config-example.php for configuration options and notes.
 
 # Copyright and License
 
-uzERP is Copyright (C) 2007-2025 uzERP LLP
+uzERP is Copyright (C) 2007-2026 uzERP LLP
 
 uzERP is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
