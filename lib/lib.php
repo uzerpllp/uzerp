@@ -1366,7 +1366,23 @@ function format_for_strptime($format)
 
 function un_fix_date($date, $showtime = FALSE)
 {
+	// What is this mean to do?
+	// It appears to be used to convert Y-m-d to d/m/Y.
+	// Sometimes it is passed d/m/Y but strtotime will convert to US m/d/Y. This is bad.
+	// Lets check if $date already matches one of the target formats, DATE_FORMAT or DATE_TIME_FORMAT
+	// and return them unchanged.
 
+	// Already a UK d/m/Y date?
+	if (DateTime::createFromFormat(DATE_FORMAT, $date, new DateTimeZone('Europe/London')) !== false) {
+		return $date;
+	}
+
+	// Already a UK d/m/Y H:i datetime?
+	if ($showtime && DateTime::createFromFormat(DATE_TIME_FORMAT, $date, new DateTimeZone('Europe/London')) !== false) {
+		return $date;
+	}
+
+	// Carry on with the original behaviour
 	if (empty($date))
 	{
 		return;
