@@ -1050,8 +1050,15 @@ class DataObject implements Iterator
         $this->debug("DataObject(" . get_class($this) . ")::loadBy " . $query);
         // echo "DataObject(".get_class($this).")::loadBy ".$query.'<br>';
 
-        $row = $db->GetRow($query);
+        // Ignore warning from ADODB. It's harmless and
+        set_error_handler(function($errno, $errstr, $errfile, $errline) {
+            if (!str_starts_with($errstr, 'pg_fetch_array(): Unable to jump to row 0 on PostgreSQL result index')) trigger_error($errno, $errstr);
+        }, E_WARNING);
 
+        $row = $db->GetRow($query);
+        
+        restore_error_handler();
+        
         if ($row === FALSE) {
             $this->debug("DataObject(" . get_class($this) . ")::loadBy Error in loadby: " . $db->ErrorMsg() . $query);
             return FALSE;
