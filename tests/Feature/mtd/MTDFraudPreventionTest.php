@@ -76,6 +76,7 @@ test('Validate MTD Fraud Prevention Headers with HMRC API', function () {
     }
 
     foreach ($responses as $r) {
-        expect(json_decode($r->getBody(), true)['errors'])->toBeEmpty();
+        $errors = array_key_exists('errors', json_decode($r->getBody(), true));
+        expect($errors)->toBeFalse();
     }
 });
