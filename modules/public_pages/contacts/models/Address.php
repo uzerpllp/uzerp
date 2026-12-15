@@ -85,7 +85,7 @@ class Address extends DataObject
     }
 
     #[\Override]
-    public function getAll(ConstraintChain $cc = null, $ignore_tree = false, $use_collection = false, $limit = '')
+    public function getAll(ConstraintChain|null $cc = null, $ignore_tree = false, $use_collection = false, $limit = '')
     {
         return parent::getAll($cc, $ignore_tree, true, $limit);
     }
