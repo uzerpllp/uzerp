@@ -79,7 +79,7 @@ class EmployeePayPeriod extends DataObject
 
 		if (empty($data['calendar_week']))
 		{
-			$data['calendar_week'] = date('W', strtotime((string) fix_date($data['period_start_date'], DATE_TIME_FORMAT, $errors)));
+			$data['calendar_week'] = date('W', strtotime((string) fix_date($data['period_start_date'], true)));
 		}
 
 		return parent::Factory($data, $errors, $do_name);

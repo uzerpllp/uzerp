@@ -10,16 +10,12 @@ use PHPMailer\PHPMailer\Exception;
 use Symfony\Component\HttpFoundation\Cookie;
 
 //set some defaults
-date_default_timezone_set('Europe/London');	//probably needs to be configurable
+date_default_timezone_set('Europe/London');
 bcscale(2);	//default to 2dp on BC operations, defaults to 0 otherwise
 
 showtime('post-library-load');
 
-//set_error_handler("systemError");
-//set_error_handler("systemError", E_ERROR);
-
 //date format
-//@todo move to user preferences
 $dateFormat		= "d/m/Y";
 $dateTimeFormat	= "d/m/Y H:i";
 
@@ -28,11 +24,6 @@ define('DATE_TIME_FORMAT', $dateTimeFormat);
 
 define ('DB_DATE_FORMAT', "Y-m-d");
 define ('DB_DATE_TIME_FORMAT', "Y-m-d H:i");
-
-// TODO: Remove these constatnts as they don't seem to be used [SB]
-//define('PUBLISH_HOST', '');
-//define('PUBLISH_PORT', 8091);
-//define('PUBLISH_URL', '_rpc/RPC2.php');
 
 define('SEARCH_SESSION_IDLE', 20);
 
@@ -1322,41 +1313,35 @@ function ownerConstraint($_field = 'owner', $_value = EGS_USERNAME)
 	return $cc;
 }
 
-function fix_date($date, $format = DATE_FORMAT, &$errors = array())
+/**
+ * Convert UK to ISO date format
+ *
+ * @param string $date Date in Y-m-d or Y-m-d H:1 format
+ * @param bool $withtime If true, process $date with H:i
+ * @return string|null
+ */
+function fix_date(string $date, bool $withtime = false)
 {
-
-	//
-	//	strptime is not available on all OS platforms
-	//
-	//	$format = format_for_strptime(DATE_FORMAT);
-	//
-	//	$date_array = strptime($date,$format);
-	//	$month = sprintf('%02d',$date_array['tm_mon']+1);
-	//	$year = $date_array['tm_year']+1900;
-	//	$day = sprintf('%02d',$date_array['tm_mday']);
-
-	$date_array = date_parse_from_format($format, $date);
-
-	if ($date_array['error_count'] > 0)
-	{
-		$errors = array_merge_recursive($errors, $date_array['errors']);
-		return FALSE;
+	if ($withtime == true) {
+		$pdate = DateTime::createFromFormat(DB_DATE_TIME_FORMAT, $date);
+	} else {
+		$pdate = DateTime::createFromFormat(DB_DATE_FORMAT, $date);
 	}
 
-	$month	= sprintf('%02d', $date_array['month']);
-	$year	= $date_array['year'];
-	$day	= sprintf('%02d', $date_array['day']);
+	// Already am ISO date/datetime
+	if ($pdate !== false) return $date;
 
-	if ($format == DATE_TIME_FORMAT)
-	{
-		$hour	= sprintf('%02d', $date_array['hour']);
-		$minute	= sprintf('%02d', $date_array['minute']);
-
-		return $year . '-' . $month . '-' . $day . ' ' . $hour . ':' . $minute;
+	if ($withtime == true) {
+		$pdate = DateTime::createFromFormat(DATE_TIME_FORMAT, $date);
+	} else {
+		$pdate = DateTime::createFromFormat(DATE_FORMAT, $date);
 	}
 
-	return $year . '-' . $month . '-' . $day;
+	// Return a UK date/datetime
+	if ($pdate !== false && $withtime == false) return $pdate->format(DB_DATE_FORMAT);
+	if ($pdate !== false && $withtime == true) return $pdate->format(DB_DATE_TIME_FORMAT);
 
+	return null;
 }
 
 function format_for_strptime($format)
@@ -1364,39 +1349,34 @@ function format_for_strptime($format)
 	return '%' . str_replace(array('/', ' ', ':i'), array('/%', ' %', ':%M'), $format);	
 }
 
-function un_fix_date($date, $showtime = FALSE)
-{
-	// What is this mean to do?
-	// It appears to be used to convert Y-m-d to d/m/Y.
-	// Sometimes it is passed d/m/Y but strtotime will convert to US m/d/Y. This is bad.
-	// Lets check if $date already matches one of the target formats, DATE_FORMAT or DATE_TIME_FORMAT
-	// and return them unchanged.
-
-	// Already a UK d/m/Y date?
-	if (DateTime::createFromFormat(DATE_FORMAT, $date, new DateTimeZone('Europe/London')) !== false) {
-		return $date;
+/**
+ * Convert ISO to UK date format
+ *
+ * @param string $date Date in d/m/Y or d/m/Y H:i format
+ * @param boolean $showtime If true, process $date with H:i
+ * @return string|null
+ */
+function un_fix_date(string $date, bool $showtime = false) {
+	if ($showtime == true) {
+		$pdate = DateTime::createFromFormat(DATE_TIME_FORMAT, $date);
+	} else {
+		$pdate = DateTime::createFromFormat(DATE_FORMAT, $date);
 	}
 
-	// Already a UK d/m/Y H:i datetime?
-	if ($showtime && DateTime::createFromFormat(DATE_TIME_FORMAT, $date, new DateTimeZone('Europe/London')) !== false) {
-		return $date;
+	// Already a UK format date/datetime
+	if ($pdate !== false) return $date;
+
+	if ($showtime === true) {
+		$pdate = DateTime::createFromFormat('Y-m-d H:i', $date);
+	} else {
+		$pdate = DateTime::createFromFormat('Y-m-d', $date);
 	}
 
-	// Carry on with the original behaviour
-	if (empty($date))
-	{
-		return;
-	}
+	// Return a UK date/datetime
+	if ($pdate !== false && $showtime == false) return $pdate->format(DATE_FORMAT);
+	if ($pdate !== false && $showtime == true) return $pdate->format(DATE_TIME_FORMAT);
 
-	if ($showtime)
-	{
-		return date(DATE_TIME_FORMAT, strtotime((string) $date));
-	} 
-	else
-	{
-		return date(DATE_FORMAT, strtotime((string) $date));
-	}
-
+	return null;
 }
 
 function next_working_day($date)
