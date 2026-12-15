@@ -22,8 +22,8 @@
 				{input type="text" attribute="comment" class="comment" value=$gltransaction_header->comment}
 				{select attribute="glaccount_id" options=$accounts selected=$default_account force=true}
 				{select attribute="glcentre_id" options=$centres selected=$default_centre force=true}
-				{input type="text" attribute="debit" class="price debit numeric"}
-				{input type="text" attribute="credit" class="price credit numeric"}
+				{input type="text" attribute="debit" class="price debit numeric" value=0}
+				{input type="text" attribute="credit" class="price credit numeric" value=0}
 			{/with}
 			{if !$dialog}
 				{submit}
