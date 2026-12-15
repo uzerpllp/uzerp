@@ -53,7 +53,7 @@ class User extends DataObject
 		}
 	}
 
-	function getActive(ConstraintChain $cc = null, $ignore_tree = false)
+	function getActive(ConstraintChain|null $cc = null, $ignore_tree = false)
 	{
 
 		if (empty($cc))
@@ -66,7 +66,7 @@ class User extends DataObject
 		return $this->getAll($cc, $ignore_tree);
 	}
 
-	function getAll(ConstraintChain $cc = null, $ignore_tree = FALSE, $use_collection = FALSE, $limit = '')
+	function getAll(ConstraintChain|null $cc = null, $ignore_tree = FALSE, $use_collection = FALSE, $limit = '')
 	{
 		$db = DB::Instance();
 
@@ -109,7 +109,7 @@ class User extends DataObject
 		return $results;
 	}
 
-	function getAllUsers(ConstraintChain $cc = null, $ignore_tree = false)
+	function getAllUsers(ConstraintChain|null $cc = null, $ignore_tree = false)
 	{
 		$db = DB::Instance();
 
