@@ -56,7 +56,12 @@ abstract class LedgerTransaction extends DataObject
 
 	}
 
-	public static function Factory($data, &$errors = [], $do_name = null)
+	public static function Factory($data=[], &$errors = array(), $do_name = null)
+	{
+		trigger_error("LedgerTransaction::Factory() not implemented, use LTFactory()", E_USER_WARNING);
+	}
+
+	public static function LTFactory(&$data, &$errors = [], $do_name = null)
 	{
 
 		$data['due_date'] = $data['transaction_date'];
@@ -81,7 +86,7 @@ abstract class LedgerTransaction extends DataObject
 		}
 
 		$mult				= static::$multipliers[$data['source']][$data['transaction_type']];
-		$data['net_value']	= $data['net_value']*$mult;
+		$data['net_value']	= bcmul((string) $data['net_value'], $mult);
 
 		self::setCurrency($data);
 
@@ -130,7 +135,7 @@ abstract class LedgerTransaction extends DataObject
 		$db->StartTrans();
 
 		// Validate the Ledger Transactions
-		$trans = self::Factory($data, $errors, get_called_class());
+		$trans = self::LTFactory($data, $errors, get_called_class());
 
 		// Need to save the ledger transaction after the CB, as this adds information
 		// and before the GL which references the ledger transaction
