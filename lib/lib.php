@@ -1328,7 +1328,7 @@ function fix_date(string $date, bool $withtime = false)
 		$pdate = DateTime::createFromFormat(DB_DATE_FORMAT, $date);
 	}
 
-	// Already am ISO date/datetime
+	// Already an ISO date/datetime
 	if ($pdate !== false) return $date;
 
 	if ($withtime == true) {
@@ -1337,7 +1337,7 @@ function fix_date(string $date, bool $withtime = false)
 		$pdate = DateTime::createFromFormat(DATE_FORMAT, $date);
 	}
 
-	// Return a UK date/datetime
+	// Return an ISO date/datetime
 	if ($pdate !== false && $withtime == false) return $pdate->format(DB_DATE_FORMAT);
 	if ($pdate !== false && $withtime == true) return $pdate->format(DB_DATE_TIME_FORMAT);
 
